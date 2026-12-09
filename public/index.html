@@ -11,6 +11,7 @@
   <title>Agent Ops Console</title>
   <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script>try{var t=localStorage.getItem('aoc.theme.v1');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -42,6 +43,13 @@
         <button class="btn btn-secondary" id="btn-export-decisions" title="View auto-saved Markdown decisions log">Decisions Log</button>
         <button class="btn btn-secondary" id="btn-dashboard">Dashboard</button>
         <button class="btn btn-ghost" id="btn-refresh">Refresh</button>
+        <button class="btn btn-ghost settings-btn" id="btn-settings" title="Console Settings &amp; Color Themes" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </button>
       </div>
     </header>
 
@@ -330,6 +338,20 @@
       </div>
       <div class="reader-body md-view" id="reader-body"></div>
       <div class="reader-footer hidden" id="reader-footer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS & COLOR THEMES -->
+  <div class="modal-backdrop hidden" id="settings-modal">
+    <div class="modal modal-settings">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;">Console Settings</h3>
+          <div class="muted" style="font-size:0.8rem;">Switch color themes live and manage local workspace preferences</div>
+        </div>
+        <button class="btn btn-ghost" id="settings-close">Close</button>
+      </div>
+      <div id="settings-body" class="settings-body"></div>
     </div>
   </div>
 

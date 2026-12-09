@@ -21,6 +21,7 @@ import {
   initDashboardDragController,
 } from './dashboard-layout.js';
 import { initPrivacyMode } from './privacy-mode.js';
+import { initThemeSettings } from './theme-manager.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -839,6 +840,14 @@ async function startApp() {
     getLayoutIds: () => activeDashLayoutIds,
     onReorder: () => renderDashboard(),
     toast,
+  });
+  initThemeSettings({
+    toast,
+    getBrandMark: () => appConfig.console?.brandMark || 'AO',
+    hasCustomDashboard: () => hasCustomDashboardLayout(),
+    hasCustomSysdata: () => hasCustomSysdataOrder(),
+    onResetDashboard: () => { resetDashboardLayout(); renderDashboard(); toast('Dashboard tiles reset'); },
+    onResetSysdata: () => { sysdataOrder = resetSysdataOrder(); sysdataHidden = []; renderSystemData(); toast('Data & Backups layout reset'); },
   });
 
   await Promise.all([

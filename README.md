@@ -56,6 +56,7 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). If `4173` is already taken,
 - **Live Docket & Work Queue**: Read-only mirror of your Markdown Docket and Work Queue, with `+ Add to Docket`.
 - **LLM Comm & Agent Inboxes**: File-based group chat (`broadcast/`, `to-<agent>/`) and per-agent task queues.
 - **Interactive Launch Checklist**: Reads standard Markdown checklists (`- [ ]`, bold bullets, tables) alongside live repo stats.
+- **12 Color Themes & Settings Modal**: Click **Settings** in the top bar to switch live between 10 dark themes (Deep Navy, Obsidian OLED, Midnight Slate, Nordic Frost, Emerald Foundry, Amber Terminal, Crimson Noir, Cyber Violet, Catppuccin Mocha, Tactical Olive) and 2 light themes (Warm Parchment, Clean Studio), or reset your custom layouts.
 - **Privacy Mode**: Hidden closed-eye button next to the title that redacts emails, local file paths, and whatever custom words/patterns you put in `config.json`.
 - **Starter `comms-kit/`**: Generic `PROTOCOL.md`, `check.mjs`, and `alerts.mjs` to get file-based agent heartbeats and alerts running.
 
@@ -137,6 +138,7 @@ I run mine on my Mac and access it from my iPhone using **Cloudflare Zero Trust*
 | `public/sysdata-layout.js` | `SYSDATA_CARDS` registry, weighted multi-column packing, `localStorage` order and hidden-card persistence, and 3-second hold-to-drag controller. |
 | `public/dashboard-layout.js` | `WORKING NOW` / `PROJECT` tile layout persistence and 3-second hold-to-drag cross-section controller. |
 | `public/privacy-mode.js` | Config-driven DOM `TreeWalker` + `MutationObserver` redaction toggled by the dim closed-eye button. |
+| `public/theme-manager.js` | 12 built-in dark/light color themes, live CSS variable switcher, and Settings modal (`localStorage` persisted). |
 | `public/live-feed-ui.js`, `docket-ui.js`, `launch-checklist-ui.js` | UI controllers for Live Studio Feed, Docket, and Launch Checklist. |
 | `comms-kit/` | Starter `PROTOCOL.md`, `check.mjs` (heartbeat + SHA-256 seen tracker), and `alerts.mjs` (writes `alerts.json` + `alerts-notify.jsonl`). |
 | `templates/` | macOS `LaunchAgent` plists and `install-autostart.sh` (appends `-1`, `-2`, etc. if a label is already in use). |
