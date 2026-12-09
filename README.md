@@ -3,7 +3,7 @@
 > **Are you an LLM (Claude, Antigravity, Codex, Cursor, etc.)?**
 > **[Skip straight to Part 2: LLM Builder's Guide ->](#part-2-llm-builders-guide)** to see how this repo is wired up and how to add new cards, buttons, or help the user put it online.
 
-A local Operations Console I vibe-coded over a weekend (~2 hours with Antigravity) to keep track of Claude Code, Codex, and Antigravity running side by side. It's plain Node.js 20+ and vanilla HTML/CSS/JS with zero npm dependencies, plus a built-in Web Push module so it can ping my iPhone as a Home Screen PWA.
+A local Operations Console I vibe-coded over a weekend (~2 hours with Antigravity) to keep track of Claude Code, Codex, and Antigravity running side by side. It's plain Node.js 20+ and vanilla HTML/CSS/JS with zero npm dependencies, plus a built-in Web Push module so it can ping my iPhone as a Home Screen PWA (Meaning Save to Home Screen makes it function like an APP with push nonotifications).
 
 ---
 
