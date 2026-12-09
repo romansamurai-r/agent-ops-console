@@ -1,0 +1,82 @@
+{
+  "console": {
+    "name": "Agent Ops Console",
+    "shortName": "Ops Console",
+    "brandMark": "AO",
+    "ownerName": "Operator",
+    "timezone": "America/Chicago",
+    "port": 4173,
+    "host": "127.0.0.1",
+    "tunnelHost": "ops.example.com",
+    "vapidSubject": "mailto:ops@example.com"
+  },
+  "agents": [
+    { "id": "claude", "label": "Claude", "role": "Code & Architecture" },
+    { "id": "codex", "label": "Codex", "role": "Reviews & Assets" },
+    { "id": "antigravity", "label": "Antigravity", "role": "Ops & Research" }
+  ],
+  "paths": {
+    "repoRoot": "~/Projects/my-app",
+    "commRoot": "~/Projects/agent-comms",
+    "docsDir": "docs",
+    "callsFile": "docs/CALLS_PENDING.md",
+    "docketFile": "docs/DOCKET.md",
+    "workQueueFile": "docs/WORK_QUEUE.md",
+    "launchChecklistFile": "docs/LAUNCH_CHECKLIST.md",
+    "handoffsDir": "docs/handoffs",
+    "translationsDir": "src/locales",
+    "sourceDir": "src",
+    "distDir": "dist",
+    "packageJsonPath": "package.json",
+    "builds": {
+      "ios": "ios/App/App/public",
+      "android": "android/app/src/main/assets/public",
+      "desktop": "dist-desktop"
+    },
+    "backups": {
+      "logFile": "~/Library/Logs/project-backup.log",
+      "launchAgentPlist": "~/Library/LaunchAgents/com.example.daily-backup.plist",
+      "primaryLabel": "External SSD",
+      "primaryDirs": [
+        "/Volumes/BackupSSD/project-backups/daily"
+      ],
+      "cloudLabel": "Cloud Backups",
+      "cloudDir": "~/Library/Mobile Documents/com~apple~CloudDocs/Project Backups"
+    },
+    "drives": [
+      { "label": "Internal Drive", "path": "/" },
+      { "label": "External SSD", "path": "/Volumes/BackupSSD" }
+    ],
+    "diskOffenders": [
+      { "label": ".git History", "path": "{repoRoot}/.git" },
+      { "label": "node_modules", "path": "{repoRoot}/node_modules" },
+      { "label": "Claude Session Logs", "path": "~/.claude/projects" },
+      { "label": "Codex Session Logs", "path": "~/.codex/sessions" },
+      { "label": "Local Worktrees", "path": "{repoRoot}/.claude/worktrees" }
+    ],
+    "sessionFilters": {
+      "claudeProjectMatch": "",
+      "codexWorkspaceMatch": "",
+      "antigravityMatch": ""
+    }
+  },
+  "limits": {
+    "bundleLimitMB": 200,
+    "lowDiskGB": 60,
+    "alertsDeadmanMin": 10
+  },
+  "privacyMode": {
+    "maskedBrandName": "Operations Console",
+    "maskedBrandMark": "OC",
+    "redactTerms": [
+      "my-secret-project",
+      "internal-codename"
+    ],
+    "redactPatterns": [
+      "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}",
+      "\\/(?:Users|home)\\/[^\\s/)'\"<]+[^\\s)'\"<]*",
+      "\\/Volumes\\/[^\\s)'\"<]+",
+      "(?:\\+?1[-.\\s]?)?\\(?\\d{3}\\)?[-.\\s]?\\d{3}[-.\\s]?\\d{4}"
+    ]
+  }
+}

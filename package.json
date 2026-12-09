@@ -1,0 +1,26 @@
+{
+  "name": "agent-ops-console",
+  "version": "1.0.0",
+  "description": "Zero-dependency local Operations Console for multi-agent AI workflows (Claude Code, Codex, Antigravity) with Live Studio Feed, Calls & Holds, Docket, LLM Comm, Multi-LLM Usage & Quotas, and iPhone PWA Web Push alerts.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "DEMO_MODE=1 node server.mjs",
+    "check": "node comms-kit/check.mjs",
+    "alerts": "node comms-kit/alerts.mjs"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "operations-console",
+    "pwa",
+    "web-push",
+    "zero-dependency"
+  ]
+}

@@ -1,0 +1,14 @@
+# Local configuration & runtime state (never commit)
+config.json
+data/
+.env
+.env.*
+logs/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/

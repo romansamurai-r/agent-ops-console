@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ops Console" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Agent Ops Console</title>
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- OPTIONAL BUILT-IN PASSWORD OVERLAY -->
+  <div class="login-screen hidden" id="login-screen">
+    <form class="login-card" id="login-form">
+      <div class="brand-mark lg" id="login-brand-mark">AO</div>
+      <h2 id="login-brand-title">Agent Ops Console</h2>
+      <p class="muted">Enter your console password to unlock</p>
+      <input type="password" id="login-password" placeholder="Enter console password" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary full">Unlock Console</button>
+      <p class="error-text hidden" id="login-error"></p>
+    </form>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <header class="topbar">
+      <div class="brand-cluster">
+        <div class="brand brand-home" id="btn-brand-home" role="button" tabindex="0" title="Return to Dashboard">
+          <div class="brand-mark" id="brand-mark-badge">AO</div>
+          <h1 id="brand-title-text">Agent Ops Console</h1>
+        </div>
+        <button type="button" class="privacy-eye-btn" id="btn-privacy-toggle" aria-pressed="false" aria-label="Toggle privacy mode for screenshots" title="Privacy Mode (redact configured terms &amp; paths for screenshots)"></button>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill warn hidden" id="demo-mode-pill" title="Running with fictional sample data">DEMO MODE</span>
+        <span class="pill ok" id="live-pulse-pill">live</span>
+        <button class="btn btn-secondary" id="btn-phone-alerts" title="Get iPhone PWA push notifications when a watcher or alert triggers">Turn on phone alerts</button>
+        <button class="btn btn-secondary" id="btn-export-decisions" title="View auto-saved Markdown decisions log">Decisions Log</button>
+        <button class="btn btn-secondary" id="btn-dashboard">Dashboard</button>
+        <button class="btn btn-ghost" id="btn-refresh">Refresh</button>
+      </div>
+    </header>
+
+    <section class="alerts-banner hidden" id="alerts-banner" role="alert" aria-live="polite"></section>
+
+    <!-- TWO INDEPENDENT COLLAPSIBLE BARS (STATE REMEMBERED IN localStorage) -->
+    <div class="top-bars-stack">
+      <details class="services-bar" id="watchers-bar">
+        <summary class="services-summary" id="watchers-summary">
+          <span class="services-summary-left">
+            <span class="services-caret">▸</span>
+            <strong id="watchers-summary-text">Watchers · checking...</strong>
+          </span>
+          <span class="muted services-summary-right" id="watchers-summary-meta"></span>
+        </summary>
+        <div class="services-body">
+          <section class="watcher-strip" id="watcher-strip"></section>
+        </div>
+      </details>
+
+      <details class="services-bar" id="data-bar">
+        <summary class="services-summary" id="data-summary">
+          <span class="services-summary-left">
+            <span class="services-caret">▸</span>
+            <strong id="data-summary-text">Data &amp; Backups</strong>
+          </span>
+          <span class="muted services-summary-right" id="data-summary-meta"></span>
+        </summary>
+        <div class="services-body">
+          <div class="data-bar-actions">
+            <span class="muted" style="font-size:0.78rem;">Quotas, backups, repo health, builds, localization &amp; disk usage · Hold any card 3s to rearrange</span>
+            <div class="data-bar-controls">
+              <div class="sysdata-add-wrap hidden" id="sysdata-add-wrap">
+                <button type="button" class="btn btn-secondary btn-xs" id="btn-sysdata-add-toggle" aria-expanded="false">+ Add Card</button>
+                <div class="sysdata-add-menu hidden" id="sysdata-add-menu" role="menu"></div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-xs hidden" id="btn-sysdata-reset-layout">Reset Layout</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btn-sysdata-refresh">Recalculate Sizes</button>
+              <button type="button" class="btn btn-ghost btn-xs sysdata-cog-btn" id="btn-sysdata-customize" aria-pressed="false" title="Customize visible cards (remove with × or add back with +)">⚙</button>
+            </div>
+          </div>
+          <section class="sysdata-grid" id="sysdata-root"></section>
+        </div>
+      </details>
+    </div>
+
+    <div class="tool-topbar hidden" id="tool-topbar">
+      <button type="button" class="btn btn-secondary" id="btn-back-dashboard">← Dashboard</button>
+      <div class="tool-topbar-title">
+        <h2 id="active-tool-title" style="margin:0;">Calls &amp; Holds</h2>
+        <span class="muted" id="active-tool-sub" style="font-size:0.8rem;"></span>
+      </div>
+    </div>
+
+    <main class="main">
+      <!-- HOME DASHBOARD -->
+      <section class="panel active" id="panel-dashboard">
+        <div id="dashboard-root" class="dash-root"></div>
+      </section>
+
+      <!-- CALLS & HOLDS -->
+      <section class="panel" id="panel-calls">
+        <div class="toolbar">
+          <div class="filter-group" id="call-filters">
+            <button class="chip active" data-filter="unseen">Unseen</button>
+            <button class="chip" data-filter="waiting">Waiting</button>
+            <button class="chip" data-filter="held">Held</button>
+            <button class="chip" data-filter="call">Calls</button>
+            <button class="chip" data-filter="answered">Answered</button>
+            <button class="chip" data-filter="all">All</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="search" id="call-search" placeholder="Filter calls, options, refs..." />
+            <select id="call-sort" class="sort-select" aria-label="Sort Calls and Holds">
+              <option value="newest">Sort: Newest to Oldest</option>
+              <option value="oldest">Sort: Oldest to Newest</option>
+            </select>
+            <button class="btn btn-secondary" id="btn-new-call">+ Add Call</button>
+          </div>
+        </div>
+        <div id="calls-list" class="cards-grid"></div>
+      </section>
+
+      <!-- LIVE STUDIO FEED -->
+      <section class="panel" id="panel-feed">
+        <div id="live-feed-shell"></div>
+      </section>
+
+      <!-- LLM COMM GROUP CHAT -->
+      <section class="panel" id="panel-comm">
+        <div class="comm-backdrop hidden" id="comm-backdrop"></div>
+        <div class="comm-cat-bar">
+          <div class="filter-group" id="comm-cat-tabs">
+            <button type="button" class="chip active" data-comm-cat="discussions">Discussions</button>
+            <button type="button" class="chip" data-comm-cat="projects">Project Work</button>
+            <button type="button" class="chip" data-comm-cat="mail">One-Off Mail</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="search" id="comm-search" placeholder="Filter channels or filenames..." />
+          </div>
+        </div>
+        <div class="comm-layout">
+          <aside class="comm-sidebar">
+            <div class="card-head" style="margin-bottom:8px;">
+              <h4 id="comm-sidebar-title" style="margin:0;">Discussions</h4>
+              <span class="muted" style="font-size:0.74rem;">Auto-sync 15s</span>
+            </div>
+            <div id="comm-thread-list" class="doc-list"></div>
+          </aside>
+          <div class="comm-chat-wrap card" id="comm-chat-wrap">
+            <div class="comm-chat-head" id="comm-chat-head">
+              <div style="min-width:0;">
+                <h3 id="comm-active-title" style="margin:0;">Select a thread</h3>
+                <div class="muted" id="comm-active-meta" style="font-size:0.78rem;"></div>
+              </div>
+              <div class="comm-head-actions">
+                <button class="btn btn-secondary" id="btn-comm-expand">Expand</button>
+                <button class="btn btn-ghost" id="btn-comm-refresh">Sync</button>
+              </div>
+            </div>
+            <div class="chat-stream" id="comm-chat-stream"></div>
+            <form class="chat-composer" id="comm-reply-form">
+              <textarea id="comm-reply-input" rows="2" placeholder="Message Claude, Codex &amp; Antigravity (use @Claude, @Codex, or @Antigravity)..."></textarea>
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE DOCKET -->
+      <section class="panel" id="panel-docket">
+        <div id="docket-root"></div>
+      </section>
+
+      <!-- AGENT INBOXES -->
+      <section class="panel" id="panel-inboxes">
+        <div class="card composer-card">
+          <h3>Send Instruction / Idea to Agent Inbox</h3>
+          <p class="muted">Writes immediately to <code>data/INBOX_*.md</code> and JSON with a fresh timestamp so each agent sees updates on check-in.</p>
+          <form id="inbox-form" class="form-stack">
+            <div class="form-row three">
+              <label>
+                <span>Target Agent</span>
+                <select name="target">
+                  <option value="claude">Claude</option>
+                  <option value="codex">Codex</option>
+                  <option value="antigravity">Antigravity</option>
+                  <option value="all">All Agents</option>
+                </select>
+              </label>
+              <label>
+                <span>Type</span>
+                <select name="kind">
+                  <option value="task">Task / Run</option>
+                  <option value="idea">Idea / Note</option>
+                  <option value="docket">Add to Docket</option>
+                  <option value="question">Question</option>
+                </select>
+              </label>
+              <label>
+                <span>Priority</span>
+                <select name="priority">
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              <span>Short Title</span>
+              <input name="title" required placeholder="e.g. Run release checklist before tagging v1.0" />
+            </label>
+            <label>
+              <span>Details / Instructions</span>
+              <textarea name="body" rows="3" placeholder="Write whatever you want the agent to do, document, or check..."></textarea>
+            </label>
+            <div class="modal-foot">
+              <span class="muted">Saved immediately to local Markdown + JSON</span>
+              <button type="submit" class="btn btn-primary">Post to Inbox</button>
+            </div>
+          </form>
+        </div>
+        <div class="three-col" id="inboxes-grid"></div>
+      </section>
+
+      <!-- LAUNCH & PULSE -->
+      <section class="panel" id="panel-launch">
+        <section id="launch-checklist-root" style="margin-bottom:16px;"></section>
+      </section>
+
+      <!-- HANDOFFS & REVIEWS -->
+      <section class="panel" id="panel-handoff">
+        <div class="three-col" id="handoffs-grid"></div>
+      </section>
+
+      <!-- DOCS VIEWER -->
+      <section class="panel" id="panel-docs">
+        <div class="docs-layout">
+          <aside class="docs-sidebar">
+            <input type="search" id="doc-search" placeholder="Filter Markdown docs..." />
+            <h4>Project Docs</h4>
+            <div id="docs-md-list" class="doc-list"></div>
+          </aside>
+          <article class="docs-reader card" id="doc-reader">
+            <p class="muted">Select any Markdown document on the left to inspect it with styled tables and callouts.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: TEXT / EXPORT -->
+  <div class="modal-backdrop hidden" id="text-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Export</h3>
+        <button class="btn btn-ghost" id="modal-close">Close</button>
+      </div>
+      <textarea id="modal-textarea" readonly></textarea>
+      <div class="modal-foot">
+        <span class="muted" id="modal-status"></span>
+        <button class="btn btn-primary" id="modal-copy">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CALL -->
+  <div class="modal-backdrop hidden" id="add-call-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add New Call / Decision</h3>
+        <button class="btn btn-ghost" id="add-call-close">Close</button>
+      </div>
+      <form id="add-call-form" class="form-stack">
+        <label>
+          <span>Title</span>
+          <input name="title" required placeholder="e.g. Mobile cache eviction limit" />
+        </label>
+        <div class="form-row">
+          <label>
+            <span>Kind</span>
+            <select name="kind">
+              <option value="waiting">waiting</option>
+              <option value="held">held</option>
+              <option value="call">call</option>
+            </select>
+          </label>
+          <label>
+            <span>Source Agent</span>
+            <select name="sourceAgent">
+              <option value="operator">operator</option>
+              <option value="claude">claude</option>
+              <option value="codex">codex</option>
+              <option value="antigravity">antigravity</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>What</span>
+          <textarea name="what" rows="3" required placeholder="Describe the decision or hold..."></textarea>
+        </label>
+        <label>
+          <span>Options (use (a) ..., (b) ..., (c) ... for clickable buttons)</span>
+          <input name="options" placeholder="(a) Option A; (b) Option B; (c) Option C" />
+        </label>
+        <label>
+          <span>Recommended Pick</span>
+          <input name="pick" placeholder="(a)" />
+        </label>
+        <div class="modal-foot">
+          <button type="submit" class="btn btn-primary">Save Call</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: READER (POPUPS, HANDOFFS, FULL MESSAGES) -->
+  <div class="modal-backdrop hidden" id="reader-modal">
+    <div class="modal modal-reader">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h3 id="reader-title">Details</h3>
+          <div class="muted" id="reader-sub" style="font-size:0.8rem;"></div>
+        </div>
+        <button class="btn btn-ghost" id="reader-close">Close</button>
+      </div>
+      <div class="reader-body md-view" id="reader-body"></div>
+      <div class="reader-footer hidden" id="reader-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
